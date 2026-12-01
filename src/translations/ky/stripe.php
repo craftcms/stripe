@@ -54,7 +54,7 @@ return [
     'Default Product' => 'Демейки продукт',
     'Default Subscription' => 'Демейки жазылуу',
     'Discounts' => 'Арзандатуулар',
-    'Draft' => 'Долбоор',
+    'Draft' => 'Жумушчу вариант',
     'Due' => 'Төлөө мөөнөтү',
     'Ended at' => 'Аяктаган убакыт',
     'Every {intervalCount} {interval}' => '{intervalCount, number} {interval, select, day{{intervalCount, plural, =1{күн} one{күн} other{күн}}} week{{intervalCount, plural, =1{апта} one{апта} other{апта}}} month{{intervalCount, plural, =1{ай} one{ай} other{ай}}} year{{intervalCount, plural, =1{жыл} one{жыл} other{жыл}}} other{{interval}}} сайын',
