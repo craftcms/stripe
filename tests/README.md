@@ -14,7 +14,7 @@ The tests need their own database. At the start of each run, they wipe it and in
 
 2. Copy `tests/_craft/.env.example.mysql` (or `.env.example.pgsql`) to `tests/_craft/.env`, and update the credentials if yours differ.
 
-The tests read their connection from the `CRAFT_DB_*` variables in `tests/_craft/.env`. They must use these names (not `DB_*`), so they overwrite the `CRAFT_DB_*` variables DDEV sets for the host project, which point at the project's database.
+The tests read their connection from the `CRAFT_DB_*` variables in `tests/_craft/.env`. They must use these names (not `DB_*`), so they overwrite the `CRAFT_DB_*` variables DDEV sets for the host project, which point at the project's database. The tests won't start if the file is missing or doesn't set `CRAFT_DB_DRIVER`, `CRAFT_DB_SERVER`, and `CRAFT_DB_DATABASE`.
 
 ## Running
 

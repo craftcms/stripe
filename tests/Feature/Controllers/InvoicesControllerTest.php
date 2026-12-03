@@ -26,7 +26,7 @@ class InvoicesControllerTest extends TestCase
             'number' => 'INV-001',
             'customer_email' => 'alice@example.com',
             'status' => 'paid',
-            'total' => 1000,
+            'total' => 900,
             'created' => 1700000000,
         ]);
         $this->syncInvoice('in_middle', [
@@ -102,7 +102,7 @@ class InvoicesControllerTest extends TestCase
             'sort' => [['sortField' => 'custom:total:float', 'direction' => 'desc']],
         ]);
 
-        // numeric descending: 3000, 2000, 1000 — would sort wrong alphabetically without the cast
+        // numeric descending: 3000, 2000, 900 — alphabetically, "900" would come first
         $this->assertSame(['in_middle', 'in_newest', 'in_oldest'], $this->ownIds($data));
     }
 
