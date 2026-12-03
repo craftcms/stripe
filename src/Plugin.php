@@ -32,10 +32,16 @@ use craft\fields\Link;
 use craft\helpers\Html;
 use craft\helpers\Queue;
 use craft\helpers\UrlHelper;
+use craft\mcp\AdminInstructions;
+use craft\mcp\elements\ElementAdapterRegistry;
+use craft\mcp\events\CollectingAdminInstructions;
+use craft\mcp\events\ElementSerializing;
+use craft\mcp\serializers\ElementSerializer;
 use craft\models\FieldLayout;
 use craft\records\User as UserRecord;
 use craft\services\Elements;
 use craft\services\Fields;
+use craft\services\Mcp;
 use craft\services\Utilities;
 use craft\stripe\behaviors\StripeCustomerBehavior;
 use craft\stripe\elements\conditions\users\HasStripeCustomerConditionRule;
@@ -49,6 +55,10 @@ use craft\stripe\fields\Products as ProductsField;
 use craft\stripe\fields\Subscriptions as SubscriptionsField;
 use craft\stripe\jobs\SyncSingleCustomerData;
 use craft\stripe\linktypes\Product as ProductLinkType;
+use craft\stripe\mcp\Capabilities as McpCapabilities;
+use craft\stripe\mcp\elements\PriceAdapter;
+use craft\stripe\mcp\elements\ProductAdapter;
+use craft\stripe\mcp\elements\SubscriptionAdapter;
 use craft\stripe\models\Settings;
 use craft\stripe\services\Api;
 use craft\stripe\services\BillingPortal;
@@ -165,6 +175,7 @@ class Plugin extends BasePlugin
         $this->registerUserActions();
         $this->registerFeedMeEvents();
         $this->registerUserElementChanges();
+        $this->registerMcpEvents();
 
         $request = Craft::$app->getRequest();
         if (!$request->getIsConsoleRequest()) {
@@ -389,6 +400,38 @@ class Plugin extends BasePlugin
         Event::on(FeedMeFields::class, FeedMeFields::EVENT_REGISTER_FEED_ME_FIELDS, function(RegisterFeedMeFieldsEvent $event) {
             $event->fields[] = FeedMeProducts::class;
             $event->fields[] = FeedMeSubscriptions::class;
+        });
+    }
+
+    /**
+     * Registers the MCP tools, element adapters, instructions, and public serialization rules.
+     */
+    private function registerMcpEvents(): void
+    {
+        Event::on(Mcp::class, Mcp::EVENT_REGISTER_CAPABILITY_TYPES, function(RegisterComponentTypesEvent $event) {
+            $event->types[] = McpCapabilities::class;
+        });
+
+        Event::on(ElementAdapterRegistry::class, ElementAdapterRegistry::EVENT_REGISTER_ADAPTERS, function(RegisterComponentTypesEvent $event) {
+            $event->types[] = ProductAdapter::class;
+            $event->types[] = PriceAdapter::class;
+            $event->types[] = SubscriptionAdapter::class;
+        });
+
+        Event::on(AdminInstructions::class, AdminInstructions::EVENT_COLLECT_INSTRUCTIONS, function(CollectingAdminInstructions $event) {
+            $event->instructions[] = <<<'MARKDOWN'
+                Stripe:
+                - Stripe products (stripeproducts), prices (stripeprices), and subscriptions (stripesubscriptions) are copies of Stripe data that the Stripe plugin syncs from Stripe. Change their Stripe data in Stripe, not in Craft.
+                - Use elements_* with those types to list and read them. Only products' and prices' custom field values can be changed; subscriptions are read-only.
+                - Use stripe_customers_get, stripe_invoices_list, and stripe_payment_methods_list to look up a Stripe customer's data by email address or Stripe customer ID.
+                MARKDOWN;
+        });
+
+        // Public MCP clients are anonymous, so don't give them the IDs that link a subscription to a Stripe customer.
+        Event::on(ElementSerializer::class, ElementSerializer::EVENT_SERIALIZING, function(ElementSerializing $event) {
+            if ($event->public && $event->element instanceof Subscription) {
+                unset($event->serializedData['customerId'], $event->serializedData['latestInvoiceId']);
+            }
         });
     }
 
