@@ -2,10 +2,19 @@
 
 ## Unreleased
 
+- Stripe now requires Craft CMS 5.12.0 or later.
 - Added translations for Arabic, Chinese, Czech, Danish, Dutch, English (United Kingdom), French, French (Canada), German, German (Switzerland), Greek, Hebrew, Hungarian, Icelandic, Indonesian, Italian, Japanese, Korean, Kyrgyz, Norwegian Bokmål, Norwegian Nynorsk, Persian, Portuguese, Russian, Slovak, Swedish, Thai, Turkish, Ukrainian, and Welsh.
 - Completed the Spanish and Polish translations, and fixed some of their existing translations.
 - Stripe statuses, invoice statuses, price types, and product data labels are now translatable.
+- Stripe products, prices, and subscriptions can now be listed and read with Craft’s `elements_*` MCP tools, and products’ and prices’ custom field values can be changed with them.
+- Added the `stripe_customers_get`, `stripe_invoices_list`, and `stripe_payment_methods_list` MCP tools.
+- Added Stripe guidance to the instructions Craft’s MCP server gives clients.
+- Craft’s public MCP server no longer returns subscriptions’ `customerId` and `latestInvoiceId` values.
+- Viewing prices, saving subscriptions, and creating drafts of prices and subscriptions now require the “Access Stripe” permission.
+- Added `craft\stripe\mcp\Capabilities`.
+- Added `craft\stripe\mcp\elements\BaseAdapter`, `craft\stripe\mcp\elements\PriceAdapter`, `craft\stripe\mcp\elements\ProductAdapter`, and `craft\stripe\mcp\elements\SubscriptionAdapter`.
 - Fixed a bug where subscription cancel and resume messages, and Feed Me field mapping labels, weren’t translatable.
+- Fixed an error that occurred when calling `craft\stripe\services\Customers::getCustomerByStripeId()` with an ID that didn’t match a customer.
 
 ## 1.8.1 - 2026-08-25
 

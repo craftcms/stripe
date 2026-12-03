@@ -461,7 +461,7 @@ class Subscription extends Element
      */
     public function canSave(User $user): bool
     {
-        return true;
+        return $user->can('accessPlugin-stripe');
     }
 
     /**
@@ -470,7 +470,7 @@ class Subscription extends Element
     public function canDelete(User $user): bool
     {
         // We normally cant delete stripe elements, but we can if we are in a draft state.
-        if ($this->getIsDraft()) {
+        if ($user->can('accessPlugin-stripe') && $this->getIsDraft()) {
             return true;
         }
 
@@ -482,7 +482,7 @@ class Subscription extends Element
      */
     public function canCreateDrafts(User $user): bool
     {
-        return true;
+        return $user->can('accessPlugin-stripe');
     }
 
     /**
