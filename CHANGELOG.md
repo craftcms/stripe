@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Stripe now requires Craft CMS 5.12.0 or later.
 - Added translations for Arabic, Chinese, Czech, Danish, Dutch, English (United Kingdom), French, French (Canada), German, German (Switzerland), Greek, Hebrew, Hungarian, Icelandic, Indonesian, Italian, Japanese, Korean, Kyrgyz, Norwegian Bokmål, Norwegian Nynorsk, Persian, Portuguese, Russian, Slovak, Swedish, Thai, Turkish, Ukrainian, and Welsh.
 - Completed the Spanish and Polish translations, and fixed some of their existing translations.
 - Stripe statuses, invoice statuses, price types, and product data labels are now translatable.

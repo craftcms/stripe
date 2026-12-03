@@ -107,6 +107,7 @@ class StripeCustomerBehavior extends Behavior
     public function getStripePaymentMethods(): Collection
     {
         if ($this->_paymentMethods === null && $this->getStripeCustomers()->isNotEmpty()) {
+            /** @var Collection<int, PaymentMethod> $paymentMethods */
             $paymentMethods = new Collection();
             foreach ($this->getStripeCustomers() as $customer) {
                 $pm = Plugin::getInstance()->getPaymentMethods()->getPaymentMethodsByCustomerId($customer->stripeId);
