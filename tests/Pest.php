@@ -14,7 +14,6 @@ use Dotenv\Repository\RepositoryBuilder;
 
 $envRepository = RepositoryBuilder::createWithDefaultAdapters()
     ->addAdapter(PutenvAdapter::class)
-    ->immutable()
     ->make();
 
 Dotenv::create($envRepository, __DIR__ . '/_craft', '.env')->safeLoad();

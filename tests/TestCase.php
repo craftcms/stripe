@@ -8,17 +8,27 @@
 namespace craft\stripe\tests;
 
 use Craft;
-use craft\enums\CmsEdition;
+use craft\db\Connection;
 use craft\elements\User;
+use craft\enums\CmsEdition;
+use craft\helpers\App;
 use craft\helpers\ArrayHelper;
+use craft\helpers\Db as DbHelper;
 use craft\migrations\Install;
 use craft\models\Site;
 use craft\services\Config;
 use craft\stripe\Plugin;
+use craft\stripe\services\Api;
 use craft\test\TestSetup;
 use craft\web\Application;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase as BaseTestCase;
+use Stripe\Checkout\Session as StripeCheckoutSession;
+use Stripe\Collection as StripeCollection;
+use Stripe\Service\Checkout\CheckoutServiceFactory;
+use Stripe\Service\Checkout\SessionService as CheckoutSessionService;
+use Stripe\StripeClient;
+use yii\base\Event;
 use yii\db\Transaction;
 
 /**
@@ -31,7 +41,12 @@ use yii\db\Transaction;
  */
 class TestCase extends BaseTestCase
 {
-    private static bool $suiteBooted = false;
+    /**
+     * The app this class booted. Compared against `Craft::$app` rather than tracked with a bool,
+     * since {@see UnitTestCase} boots its own app - if a unit test class runs in between, this
+     * class needs to boot again rather than keep running against the non-installed app.
+     */
+    private static ?Application $bootedApp = null;
 
     private Transaction $transaction;
 
@@ -45,9 +60,22 @@ class TestCase extends BaseTestCase
     {
         parent::setUpBeforeClass();
 
-        if (self::$suiteBooted) {
+        if (self::$bootedApp !== null && Craft::$app === self::$bootedApp) {
             return;
         }
+
+        self::resetAppState();
+
+        // Wipe the DB before booting Craft - otherwise the app loads the previous run's installed
+        // plugins on init, and installPlugin() below would think Stripe is already installed.
+        /** @var Connection $db */
+        $db = Craft::createObject(array_merge(
+            App::dbConfig(self::createConfigService()->getDb()),
+            // There's no app yet to resolve the default `cache` component from.
+            ['schemaCache' => null],
+        ));
+        TestSetup::cleanseDb($db);
+        $db->close();
 
         /** @var Application $app */
         $app = Craft::createObject(self::createTestCraftObjectConfig());
@@ -67,7 +95,7 @@ class TestCase extends BaseTestCase
 
         Craft::$app->getProjectConfig()->saveModifiedConfigData();
 
-        self::$suiteBooted = true;
+        self::$bootedApp = Craft::$app;
     }
 
     /**
@@ -114,8 +142,8 @@ class TestCase extends BaseTestCase
     }
 
     /**
-     * Logs in as the environment's real admin user, so controller tests can pass permission checks
-     * without needing to create a new user (Solo edition caps the install at one user).
+     * Logs in as the admin user created when Craft was installed into the test database, so
+     * controller tests can pass permission checks without creating a user.
      */
     protected function loginAsAdmin(): User
     {
@@ -163,18 +191,56 @@ class TestCase extends BaseTestCase
         return $mock;
     }
 
+    /**
+     * Swaps the Stripe client for one whose `checkout->sessions` service is faked, so no HTTP calls
+     * are made. `create()` returns a session with a fake URL, and `all()` returns the given sessions.
+     *
+     * @param array|null $createdParams Filled with the params passed to `create()`
+     * @param StripeCheckoutSession[] $existingSessions Sessions `all()` returns
+     */
+    protected function mockStripeCheckoutSessions(?array &$createdParams = null, array $existingSessions = []): void
+    {
+        $sessionService = $this->getMockBuilder(CheckoutSessionService::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['create', 'all'])
+            ->getMock();
+        $sessionService->method('create')->willReturnCallback(function($params) use (&$createdParams) {
+            $createdParams = $params;
+
+            return StripeCheckoutSession::constructFrom([
+                'id' => 'cs_test',
+                'url' => 'https://checkout.stripe.com/c/pay/cs_test',
+            ]);
+        });
+        $sessionService->method('all')->willReturn(StripeCollection::constructFrom([
+            'object' => 'list',
+            'data' => $existingSessions,
+        ]));
+
+        $checkout = $this->getMockBuilder(CheckoutServiceFactory::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['getService'])
+            ->getMock();
+        $checkout->method('getService')->with('sessions')->willReturn($sessionService);
+
+        $stripe = $this->getMockBuilder(StripeClient::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['getService'])
+            ->getMock();
+        $stripe->method('getService')->with('checkout')->willReturn($checkout);
+
+        $api = $this->mockComponent('api', Api::class);
+        $api->method('getClient')->willReturn($stripe);
+    }
+
     //////// all this could be shared between plugins ///////
     public static function createTestCraftObjectConfig(): array
     {
         $_SERVER['REMOTE_ADDR'] = '1.1.1.1';
         $_SERVER['REMOTE_PORT'] = 654321;
 
-        //$basePath = dirname(dirname(dirname(__DIR__)));
-        $basePath = self::normalizePathSeparators(CRAFT_ROOT_PATH);
-
-        $srcPluginPath = $basePath . '/src';
-        $srcPath = $basePath . '/../cms/src';
-        $vendorPath = CRAFT_VENDOR_PATH;
+        $vendorPath = self::normalizePathSeparators(CRAFT_VENDOR_PATH);
+        $srcPath = $vendorPath . '/craftcms/cms/src';
 
         $appType = 'web';
 
@@ -214,12 +280,34 @@ class TestCase extends BaseTestCase
         ]);
     }
 
+    /**
+     * Clears process-global state a previously booted app leaves behind, the same way
+     * `craft\test\CraftConnector::resetApplication()` does. In particular, `Sites::setCurrentSite()`
+     * sets `$_SERVER['CRAFT_SITE']`, which the next app's request then tries to resolve - before
+     * the site exists, if the DB was just cleansed.
+     *
+     * Also removes class-level event handlers, like `craft\test\TestSetup::tearDownCraft()` does.
+     * The previous app's plugin registered them, and they'd otherwise keep running against the new
+     * app - e.g. Stripe's `User::EVENT_AFTER_SAVE` handler fires while Craft installs the admin user,
+     * before the plugin exists in the new app.
+     *
+     * Also clears the DB connection `craft\helpers\Db` caches statically. Otherwise Craft keeps
+     * writing through the previous app's connection (e.g. `elements_owners` upserts), which then
+     * waits forever on the row locks held by the test's transaction on the new app's connection.
+     */
+    public static function resetAppState(): void
+    {
+        DbHelper::reset();
+        unset($_SERVER['CRAFT_SITE'], $_SERVER['CRAFT_SITE_UPPER']);
+        Event::offAll();
+    }
+
     protected static function createConfigService(): Config
     {
         $configService = new Config();
         $configService->env = 'test';
         $configService->configDir = CRAFT_CONFIG_PATH;
-        $configService->appDefaultsDir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'defaults';
+        $configService->appDefaultsDir = CRAFT_VENDOR_PATH . '/craftcms/cms/src/config/defaults';
 
         return $configService;
     }

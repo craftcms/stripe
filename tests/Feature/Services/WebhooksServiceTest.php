@@ -7,8 +7,8 @@
 
 namespace craft\stripe\tests\Feature\Services;
 
-use craft\stripe\elements\Product;
 use craft\stripe\elements\Price;
+use craft\stripe\elements\Product;
 use craft\stripe\elements\Subscription;
 use craft\stripe\events\StripeEvent;
 use craft\stripe\Plugin;
