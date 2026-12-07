@@ -1,11 +1,26 @@
 # Release Notes for Stripe
 
-## Unreleased
+## 2.0.0 - 2026-12-07
 
+> [!WARNING]
+> Stripe 2.0 requires Craft CMS 6. Read [UPGRADE.md](UPGRADE.md) before upgrading.
+
+- Stripe now requires Craft CMS 6.0 or later and PHP 8.5 or later, and runs natively on Craft 6 without the `craftcms/yii2-adapter` package. ([#121](https://github.com/craftcms/stripe/pull/121))
+- The plugin’s classes moved to the `CraftCms\Stripe` namespace. ([#121](https://github.com/craftcms/stripe/pull/121))
+- Plugin settings are now read from `config/craft/stripe.php`. ([#121](https://github.com/craftcms/stripe/pull/121))
+- Console commands are now Artisan commands, such as `stripe:sync`. ([#121](https://github.com/craftcms/stripe/pull/121))
+- `stripe:sync` now asks what to sync when run interactively without a type. ([#121](https://github.com/craftcms/stripe/pull/121))
+- Plugin events are now Laravel events. ([#121](https://github.com/craftcms/stripe/pull/121))
+- Plugin services are now resolved from the container. ([#121](https://github.com/craftcms/stripe/pull/121))
+- Updated the Stripe API version to `2026-01-28.clover`.
+- Stripe now requires `stripe/stripe-php` 19.3 or later.
+- Added `CraftCms\Stripe\Elements\Subscription::getCurrentPeriodStart()` and `getCurrentPeriodEnd()`. ([#121](https://github.com/craftcms/stripe/pull/121))
+- Removed the `stripe/commerce/migrate` command. ([#121](https://github.com/craftcms/stripe/pull/121))
+- Removed the Feed Me field integrations. ([#121](https://github.com/craftcms/stripe/pull/121))
 - Added translations for Arabic, Chinese, Czech, Danish, Dutch, English (United Kingdom), French, French (Canada), German, German (Switzerland), Greek, Hebrew, Hungarian, Icelandic, Indonesian, Italian, Japanese, Korean, Kyrgyz, Norwegian Bokmål, Norwegian Nynorsk, Persian, Portuguese, Russian, Slovak, Swedish, Thai, Turkish, Ukrainian, and Welsh.
 - Completed the Spanish and Polish translations, and fixed some of their existing translations.
 - Stripe statuses, invoice statuses, price types, and product data labels are now translatable.
-- Fixed a bug where subscription cancel and resume messages, and Feed Me field mapping labels, weren’t translatable.
+- Fixed a bug where subscription cancel and resume messages weren’t translatable.
 
 ## 1.8.1 - 2026-08-25
 
