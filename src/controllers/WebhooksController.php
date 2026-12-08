@@ -59,6 +59,13 @@ class WebhooksController extends Controller
         $webhookService = Plugin::getInstance()->getWebhooks();
         $webhookSigningSecret = $apiService->getWebhookSigningSecret();
 
+        // without a signing secret, there's nothing to verify the event against
+        if ($webhookSigningSecret === null) {
+            Craft::error('Received a Stripe webhook event, but no webhook signing secret is set.');
+            $this->response->setStatusCode(400);
+            return $this->asRaw('Err');
+        }
+
         // verify
         $payload = @file_get_contents('php://input');
         $signatureHeader = $_SERVER['HTTP_STRIPE_SIGNATURE'];
