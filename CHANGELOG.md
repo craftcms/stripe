@@ -2,8 +2,8 @@
 
 ## Unreleased
 
+- The `hasPrice` product query param now ignores query builder properties such as `where`, `orderBy` and `join` when it’s set to an array of price query criteria. Pass a price query instead to use them.
 - Fixed a [high-severity](https://github.com/craftcms/cms/security/policy#severity--remediation) SQL injection vulnerability. (GHSA-388f-m6qp-9hhx)
-- The `hasPrice` product query param now ignores query builder properties such as `where`, `orderBy` and `join` when it’s set to an array of price query criteria. Pass a price query instead to use them. (GHSA-388f-m6qp-9hhx)
 
 ## 2.0.0 - 2026-12-07
 
