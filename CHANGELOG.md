@@ -5,9 +5,9 @@
 - Added translations for Arabic, Chinese, Czech, Danish, Dutch, English (United Kingdom), French, French (Canada), German, German (Switzerland), Greek, Hebrew, Hungarian, Icelandic, Indonesian, Italian, Japanese, Korean, Kyrgyz, Norwegian Bokmål, Norwegian Nynorsk, Persian, Portuguese, Russian, Slovak, Swedish, Thai, Turkish, Ukrainian, and Welsh.
 - Completed the Spanish and Polish translations, and fixed some of their existing translations.
 - Stripe statuses, invoice statuses, price types, and product data labels are now translatable.
+- Stripe prices and subscriptions can now only be viewed, saved, or drafted via element actions by users with the "Access Stripe" permission.
 - Fixed a bug where subscription cancel and resume messages, and Feed Me field mapping labels, weren’t translatable.
 - Fixed a [moderate-severity](https://github.com/craftcms/cms/security/policy#severity--remediation) authorization bypass vulnerability. (GHSA-wfwg-rvmj-vf52)
-- Stripe prices and subscriptions can now only be viewed, saved, or drafted via element actions by users with the "Access Stripe" permission. (GHSA-wfwg-rvmj-vf52)
 
 ## 1.8.1 - 2026-08-25
 
