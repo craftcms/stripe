@@ -2,10 +2,10 @@
 
 ## Unreleased
 
+- Stripe webhook events are now rejected if no webhook signing secret is set, or if it resolves to an empty value.
 - Fixed a [moderate-severity](https://github.com/craftcms/cms/security/policy#severity--remediation) CSRF vulnerability. (GHSA-rg42-24m4-xjr8)
 - Fixed [moderate-severity](https://github.com/craftcms/cms/security/policy#severity--remediation) missing authorization vulnerabilities. (GHSA-jwc7-hcf8-gvqp, GHSA-c8rf-84x4-9fwv, GHSA-c79r-fq48-5vhf, GHSA-5429-943q-9499)
 - Fixed a [low-severity](https://github.com/craftcms/cms/security/policy#severity--remediation) authentication bypass vulnerability. (GHSA-7m53-vmhx-qg7v)
-- Stripe webhook events are now rejected if no webhook signing secret is set, or if it resolves to an empty value. (GHSA-7m53-vmhx-qg7v)
 
 ## 1.7.3 - 2026-07-15
 
