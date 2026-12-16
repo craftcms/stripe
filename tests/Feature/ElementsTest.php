@@ -126,13 +126,14 @@ it('only lets users with access to Stripe save prices', function (array $permiss
     expect(Price::find()->id($price->id)->status(null)->one()->enabled)->toBe(! $allowed);
 })->with([
     'no permissions' => [[], false],
-    'access to Stripe' => [['accessPlugin-stripe'], true],
+    'control panel access only' => [['accessCp'], false],
+    'access to Stripe' => [['accessCp', 'accessPlugin-stripe'], true],
 ]);
 
 it('only lets users with access to Stripe view, draft and delete drafts of prices', function () {
     Edition::set(Edition::Pro);
     $user = UserModel::factory()->createElement();
-    $stripeUser = UserModel::factory()->withPermissions(['accessPlugin-stripe'])->createElement();
+    $stripeUser = UserModel::factory()->withPermissions(['accessCp', 'accessPlugin-stripe'])->createElement();
     $price = new Price;
     $draft = new Price(['draftId' => 1]);
 
