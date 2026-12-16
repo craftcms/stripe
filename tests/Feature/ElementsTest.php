@@ -12,6 +12,7 @@ use CraftCms\Stripe\Models\Invoice;
 use CraftCms\Stripe\Models\PaymentMethod;
 use CraftCms\Stripe\Plugin;
 
+use function CraftCms\Cms\cp_url;
 use function Pest\Laravel\actingAs;
 
 it('derives product and price statuses from Stripe', function (string $elementType) {
