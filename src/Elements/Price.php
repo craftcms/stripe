@@ -334,26 +334,26 @@ class Price extends Element implements NestedElementInterface
     #[Override]
     public function canView(User $user): bool
     {
-        return true;
+        return $user->can('accessPlugin-stripe');
     }
 
     #[Override]
     public function canSave(User $user): bool
     {
-        return true;
+        return $user->can('accessPlugin-stripe');
     }
 
     #[Override]
     public function canDelete(User $user): bool
     {
         // Prices are deleted in Stripe, not Craft; only unsaved drafts can go
-        return $this->getIsDraft();
+        return $this->getIsDraft() && $user->can('accessPlugin-stripe');
     }
 
     #[Override]
     public function canCreateDrafts(User $user): bool
     {
-        return true;
+        return $user->can('accessPlugin-stripe');
     }
 
     #[Override]
