@@ -34,6 +34,15 @@ it('filters products', function (Closure $query, array $expected) {
     'Stripe ID' => [fn ($query) => $query->stripeId('prod_pro'), ['prod_pro']],
 ]);
 
+it('ignores query builder properties in hasPrice criteria', function (array $criteria) {
+    expect(Product::find()->status(null)->hasPrice(['type' => 'one_time', ...$criteria])->collect()->pluck('stripeId')->all())->toBe(['prod_ebook']);
+})->with([
+    'where' => [['where' => 'stripe_prices.id = 0']],
+    'raw order' => [['orders' => [['type' => 'Raw', 'sql' => 'no_such_column']]]],
+    'offset' => [['offset' => 1]],
+    'from' => [['from' => 'stripe_products']],
+]);
+
 it('filters subscriptions', function (Closure $query, array $expected) {
     expect($query(Subscription::find()->status(null))->collect()->pluck('stripeId')->sort()->values()->all())->toBe($expected);
 })->with([

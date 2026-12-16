@@ -6,8 +6,10 @@ namespace CraftCms\Stripe\Elements\Queries;
 
 use Closure;
 use CraftCms\Cms\Element\Element;
+use CraftCms\Cms\Element\ElementHelper;
 use CraftCms\Cms\Element\Queries\ElementQuery;
 use CraftCms\Cms\Element\Queries\Exceptions\QueryAbortedException;
+use CraftCms\Cms\Support\Arr;
 use CraftCms\Stripe\Database\Table;
 use CraftCms\Stripe\Elements\Price;
 use CraftCms\Stripe\Elements\Product;
@@ -111,8 +113,10 @@ class ProductQuery extends ElementQuery
         if ($value instanceof PriceQuery) {
             $priceQuery = $value;
         } elseif (is_array($value)) {
+            // The criteria can come from request params (e.g. element index criteria), so drop query builder
+            // properties, including the ones element queries set directly on the base query
             $priceQuery = Price::find();
-            self::configure($priceQuery, $value);
+            self::configure($priceQuery, Arr::except(ElementHelper::cleanseQueryCriteria($value), ['from', 'orders', 'limit', 'offset']));
         } else {
             throw new QueryAbortedException('Invalid param used. ProductQuery::hasPrice param only expects a price query or price query config.');
         }
