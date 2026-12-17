@@ -146,11 +146,7 @@ class Customers extends Component
     {
         $customer = $this->_createCustomerQuery()->where(['sscd.stripeId' => $stripeId])->one();
 
-        if (!empty($customer)) {
-            $customer = $this->_populateCustomer($customer);
-        }
-
-        return $customer;
+        return $customer ? $this->_populateCustomer($customer) : null;
     }
 
     /**

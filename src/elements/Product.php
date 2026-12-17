@@ -478,7 +478,7 @@ class Product extends Element
      */
     public function canView(User $user): bool
     {
-        return Craft::$app->getUser()->checkPermission('accessPlugin-stripe');
+        return $user->can('accessPlugin-stripe');
     }
 
     /**
@@ -486,7 +486,7 @@ class Product extends Element
      */
     public function canSave(User $user): bool
     {
-        return Craft::$app->getUser()->checkPermission('accessPlugin-stripe');
+        return $user->can('accessPlugin-stripe');
     }
 
     /**
@@ -495,7 +495,7 @@ class Product extends Element
     public function canDelete(User $user): bool
     {
         // We normally cant delete stripe elements, but we can if we are in a draft state.
-        if (Craft::$app->getUser()->checkPermission('accessPlugin-stripe') && $this->getIsDraft()) {
+        if ($user->can('accessPlugin-stripe') && $this->getIsDraft()) {
             return true;
         }
 
@@ -507,7 +507,7 @@ class Product extends Element
      */
     public function canCreateDrafts(User $user): bool
     {
-        return Craft::$app->getUser()->checkPermission('accessPlugin-stripe');
+        return $user->can('accessPlugin-stripe');
     }
 
     /**
