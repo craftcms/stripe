@@ -11,6 +11,11 @@ return static function(ECSConfig $ecsConfig): void {
         __FILE__,
     ]);
 
+    // Craft's compiled templates and other runtime files from test runs
+    $ecsConfig->skip([
+        __DIR__ . '/tests/_craft/storage',
+    ]);
+
     $ecsConfig->parallel();
     $ecsConfig->sets([
         SetList::CRAFT_CMS_4,
