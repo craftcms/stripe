@@ -68,7 +68,7 @@ class WebhooksController extends Controller
 
         // verify
         $payload = @file_get_contents('php://input');
-        $signatureHeader = $_SERVER['HTTP_STRIPE_SIGNATURE'];
+        $signatureHeader = $this->request->getHeaders()->get('Stripe-Signature', '');
 
         try {
             $event = Webhook::constructEvent(
