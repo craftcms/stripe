@@ -144,6 +144,9 @@ class InvoicesController extends Controller
                 if ($cast && $cast = Db::parseColumnType($cast)) {
                     $field = 'CAST(' . $field . ' AS ' . $cast . ')';
                 }
+            } elseif (!Craft::$app->getDb()->getSchema()->getTableSchema(Table::INVOICEDATA)?->getColumn($field)) {
+                // otherwise, only allow sorting by an actual column in the invoice data table
+                return $orderBy;
             }
 
             // figure out sort direction
