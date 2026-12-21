@@ -308,12 +308,12 @@ class Api extends Component
 
     /**
      * Get parsed webhook signing secret
-     * @return string|null
+     * @return string|null The secret, or `null` if it isn’t set or resolves to an empty value
      */
     public function getWebhookSigningSecret(): ?string
     {
         $webhookRecord = Plugin::getInstance()->getWebhooks()->getWebhookRecord();
-        return App::parseEnv($webhookRecord->webhookSigningSecret);
+        return App::parseEnv($webhookRecord->webhookSigningSecret) ?: null;
     }
 
     /**
