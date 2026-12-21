@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use CraftCms\Cms\Edition;
+use CraftCms\Cms\User\Models\User as UserModel;
 use CraftCms\Stripe\Elements\Price;
 use CraftCms\Stripe\Elements\Product;
 use CraftCms\Stripe\Elements\Subscription;
@@ -11,7 +13,11 @@ beforeEach(function () {
     $state['products']['prod_ebook']['active'] = false;
     $state['prices']['price_basic_yearly']['active'] = false;
     $state['prices']['price_ebook']['currency'] = 'eur';
-    $state['subscriptions']['sub_bob'] = ['id' => 'sub_bob', 'status' => 'past_due'] + $state['subscriptions']['sub_alice'];
+    $state['customers']['cus_bob'] = ['id' => 'cus_bob', 'email' => 'bob@example.com'] + $state['customers']['cus_alice'];
+    $state['subscriptions']['sub_bob'] = ['id' => 'sub_bob', 'status' => 'past_due', 'customer' => 'cus_bob'] + $state['subscriptions']['sub_alice'];
+
+    // Solo only allows the one admin account
+    Edition::set(Edition::Pro);
 
     $this->artisan('stripe:sync', ['type' => 'all'])->assertSuccessful();
 });
@@ -49,4 +55,11 @@ it('filters subscriptions', function (Closure $query, array $expected) {
     'Stripe status' => [fn ($query) => $query->stripeStatus('past_due'), ['sub_bob']],
     'Stripe statuses' => [fn ($query) => $query->stripeStatus(['active', 'past_due']), ['sub_alice', 'sub_bob']],
     'Stripe ID' => [fn ($query) => $query->stripeId('sub_alice'), ['sub_alice']],
+    'user email' => [fn ($query) => $query->userEmail('alice@example.com'), ['sub_alice']],
+    'user' => [fn ($query) => $query->user(UserModel::factory()->createElement(['email' => 'alice@example.com'])), ['sub_alice']],
+    'user by ID' => [fn ($query) => $query->user(UserModel::factory()->createElement(['email' => 'alice@example.com'])->id), ['sub_alice']],
+    'user ID' => [fn ($query) => $query->userId(UserModel::factory()->createElement(['email' => 'bob@example.com'])->id), ['sub_bob']],
+    'missing user ID' => [fn ($query) => $query->userId(999999), []],
+    'suspended' => [fn ($query) => $query->isSuspended(), ['sub_bob']],
+    'not suspended' => [fn ($query) => $query->isSuspended(false), ['sub_alice']],
 ]);
