@@ -470,7 +470,7 @@ class Price extends Element implements NestedElementInterface
      */
     public function canView(User $user): bool
     {
-        return true;
+        return parent::canView($user) || $user->can('accessPlugin-stripe');
     }
 
     /**
@@ -478,7 +478,7 @@ class Price extends Element implements NestedElementInterface
      */
     public function canSave(User $user): bool
     {
-        return true;
+        return parent::canSave($user) || $user->can('accessPlugin-stripe');
     }
 
     /**
@@ -488,7 +488,7 @@ class Price extends Element implements NestedElementInterface
     {
         // We normally cant delete stripe elements, but we can if we are in a draft state.
         if ($this->getIsDraft()) {
-            return true;
+            return $user->can('accessPlugin-stripe');
         }
 
         return false;
@@ -499,7 +499,7 @@ class Price extends Element implements NestedElementInterface
      */
     public function canCreateDrafts(User $user): bool
     {
-        return true;
+        return parent::canCreateDrafts($user) || $user->can('accessPlugin-stripe');
     }
 
     /**
