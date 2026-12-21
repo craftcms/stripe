@@ -15,6 +15,7 @@ use craft\db\QueryAbortedException;
 use craft\elements\db\ElementQuery;
 use craft\helpers\Component as ComponentHelper;
 use craft\helpers\Db;
+use craft\helpers\ElementHelper;
 use craft\stripe\elements\Price;
 use craft\stripe\elements\Product;
 use yii\db\Expression;
@@ -208,26 +209,7 @@ class ProductQuery extends ElementQuery
         } elseif (is_array($this->hasPrice)) {
             // The criteria may come from request params (e.g. element index criteria), so drop query builder
             // properties such as `where`, and `on X`/`as X` keys, before configuring the price query
-            $criteria = $this->hasPrice;
-            unset(
-                $criteria['from'],
-                $criteria['groupBy'],
-                $criteria['having'],
-                $criteria['indexBy'],
-                $criteria['join'],
-                $criteria['orderBy'],
-                $criteria['params'],
-                $criteria['select'],
-                $criteria['selectOption'],
-                $criteria['union'],
-                $criteria['where'],
-                $criteria['with'],
-                $criteria['withQueries'],
-            );
-
-            if (isset($criteria['search']) && !is_string($criteria['search'])) {
-                unset($criteria['search']);
-            }
+            $criteria = ElementHelper::cleanseQueryCriteria($this->hasPrice);
 
             $query = Price::find();
             $priceQuery = Craft::configure($query, ComponentHelper::cleanseConfig($criteria));
