@@ -1,5 +1,10 @@
 # Release Notes for Stripe
 
+## Unreleased
+
+- Stripe prices can now only be viewed, saved, or drafted via element actions by users with the "Access Stripe" permission.
+- Fixed a [moderate-severity](https://github.com/craftcms/cms/security/policy#severity--remediation) authorization bypass vulnerability. (GHSA-wfwg-rvmj-vf52)
+
 ## 2.0.0 - 2026-12-07
 
 > [!WARNING]

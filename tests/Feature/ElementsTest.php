@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use CraftCms\Cms\Edition;
+use CraftCms\Cms\User\Models\User as UserModel;
 use CraftCms\Stripe\Elements\Price;
 use CraftCms\Stripe\Elements\Product;
 use CraftCms\Stripe\Elements\Subscription;
@@ -9,6 +11,9 @@ use CraftCms\Stripe\Models\Customer;
 use CraftCms\Stripe\Models\Invoice;
 use CraftCms\Stripe\Models\PaymentMethod;
 use CraftCms\Stripe\Plugin;
+
+use function CraftCms\Cms\cp_url;
+use function Pest\Laravel\actingAs;
 
 it('derives product and price statuses from Stripe', function (string $elementType) {
     $element = new $elementType;
@@ -102,4 +107,41 @@ it('formats a price with its data', function () {
         ->and($price->unitPrice())->toBe('$10.00/month')
         ->and($price->pricePerUnit())->toBe('$10.00')
         ->and($price->interval())->toBe('Every 1 month');
+});
+
+it('only lets users with access to Stripe save prices', function (array $permissions, bool $allowed) {
+    Edition::set(Edition::Pro);
+    $this->artisan('stripe:sync', ['type' => 'all'])->assertSuccessful();
+    $price = Price::find()->stripeId('price_basic_monthly')->one();
+
+    actingAs(UserModel::factory()->withPermissions($permissions)->createElement());
+
+    $response = $this->postJson(cp_url('actions/elements/save'), [
+        'elementType' => Price::class,
+        'elementId' => $price->id,
+        'enabled' => '0',
+    ]);
+
+    $allowed ? $response->assertOk() : $response->assertForbidden();
+    expect(Price::find()->id($price->id)->status(null)->one()->enabled)->toBe(! $allowed);
+})->with([
+    'no permissions' => [[], false],
+    'control panel access only' => [['accessCp'], false],
+    'access to Stripe' => [['accessCp', 'accessPlugin-stripe'], true],
+]);
+
+it('only lets users with access to Stripe view, draft and delete drafts of prices', function () {
+    Edition::set(Edition::Pro);
+    $user = UserModel::factory()->createElement();
+    $stripeUser = UserModel::factory()->withPermissions(['accessCp', 'accessPlugin-stripe'])->createElement();
+    $price = new Price;
+    $draft = new Price(['draftId' => 1]);
+
+    expect($price->canView($user))->toBeFalse()
+        ->and($price->canCreateDrafts($user))->toBeFalse()
+        ->and($draft->canDelete($user))->toBeFalse()
+        ->and($price->canView($stripeUser))->toBeTrue()
+        ->and($price->canCreateDrafts($stripeUser))->toBeTrue()
+        ->and($draft->canDelete($stripeUser))->toBeTrue()
+        ->and($price->canDelete($stripeUser))->toBeFalse();
 });
