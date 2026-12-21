@@ -6,7 +6,9 @@
 - Completed the Spanish and Polish translations, and fixed some of their existing translations.
 - Stripe statuses, invoice statuses, price types, and product data labels are now translatable.
 - Fixed a bug where subscription cancel and resume messages, and Feed Me field mapping labels, weren’t translatable.
+- Stripe webhook events are now rejected if no webhook signing secret is set, or if it resolves to an empty value.
 - Fixed a [high-severity](https://github.com/craftcms/cms/security/policy#severity--remediation) SQL injection vulnerability. (GHSA-2c4c-mc62-4278)
+- Fixed a [low-severity](https://github.com/craftcms/cms/security/policy#severity--remediation) authentication bypass vulnerability. (GHSA-7m53-vmhx-qg7v)
 
 ## 1.8.1 - 2026-08-25
 
