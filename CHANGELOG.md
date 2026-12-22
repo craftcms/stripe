@@ -1,6 +1,6 @@
 # Release Notes for Stripe
 
-## Unreleased
+## 2.1.0 - 2026-12-22
 
 - Viewing, saving, or creating drafts of Stripe prices through element actions now requires the “Access Stripe” permission.
 - The `hasPrice` product query param now ignores query builder properties such as `where`, `orderBy`, and `join` when it’s set to an array of price query criteria. Pass a price query instead to use them.
