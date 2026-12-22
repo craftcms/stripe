@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- Stripe prices can now only be viewed, saved, or drafted via element actions by users with the "Access Stripe" permission.
-- The `hasPrice` product query param now ignores query builder properties such as `where`, `orderBy` and `join` when it’s set to an array of price query criteria. Pass a price query instead to use them.
+- Viewing, saving, or creating drafts of Stripe prices through element actions now requires the “Access Stripe” permission.
+- The `hasPrice` product query param now ignores query builder properties such as `where`, `orderBy`, and `join` when it’s set to an array of price query criteria. Pass a price query instead to use them.
 - Fixed a [high-severity](https://github.com/craftcms/cms/security/policy#severity--remediation) SQL injection vulnerability. (GHSA-388f-m6qp-9hhx)
 - Fixed a [moderate-severity](https://github.com/craftcms/cms/security/policy#severity--remediation) authorization bypass vulnerability. (GHSA-wfwg-rvmj-vf52)
 
