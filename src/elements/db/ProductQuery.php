@@ -13,7 +13,9 @@ use craft\db\Connection;
 use craft\db\Query;
 use craft\db\QueryAbortedException;
 use craft\elements\db\ElementQuery;
+use craft\helpers\Component as ComponentHelper;
 use craft\helpers\Db;
+use craft\helpers\ElementHelper;
 use craft\stripe\elements\Price;
 use craft\stripe\elements\Product;
 use yii\db\Expression;
@@ -205,8 +207,12 @@ class ProductQuery extends ElementQuery
         if ($this->hasPrice instanceof PriceQuery) {
             $priceQuery = $this->hasPrice;
         } elseif (is_array($this->hasPrice)) {
+            // The criteria may come from request params (e.g. element index criteria), so drop query builder
+            // properties such as `where`, and `on X`/`as X` keys, before configuring the price query
+            $criteria = ElementHelper::cleanseQueryCriteria($this->hasPrice);
+
             $query = Price::find();
-            $priceQuery = Craft::configure($query, $this->hasPrice);
+            $priceQuery = Craft::configure($query, ComponentHelper::cleanseConfig($criteria));
         } else {
             throw new QueryAbortedException('Invalid param used. ProductQuery::hasPrice param only expects a price query or price query config.');
         }
