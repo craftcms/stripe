@@ -6,11 +6,10 @@
 - Added translations for Arabic, Chinese, Czech, Danish, Dutch, English (United Kingdom), French, French (Canada), German, German (Switzerland), Greek, Hebrew, Hungarian, Icelandic, Indonesian, Italian, Japanese, Korean, Kyrgyz, Norwegian Bokmål, Norwegian Nynorsk, Persian, Portuguese, Russian, Slovak, Swedish, Thai, Turkish, Ukrainian, and Welsh.
 - Completed the Spanish and Polish translations, and fixed some of their existing translations.
 - Stripe statuses, invoice statuses, price types, and product data labels are now translatable.
-- The `hasPrice` product query param now ignores query builder properties such as `where`, `orderBy` and `join` when it’s set to an array of price query criteria. Pass a price query instead to use them.
+- Viewing, saving, or creating drafts of Stripe prices and subscriptions through element actions now requires the “Access Stripe” permission.
+- Stripe webhook requests are now rejected when no webhook signing secret is set.
+- The `hasPrice` product query param now ignores query builder properties such as `where`, `orderBy`, and `join` when it’s set to an array of price query criteria. Pass a price query instead to use them.
 - Fixed a bug where subscription cancel and resume messages, and Feed Me field mapping labels, weren’t translatable.
-- Stripe prices and subscriptions can now only be viewed, saved, or drafted via element actions by users with the "Access Stripe" permission.
-- Fixed a bug where subscription cancel and resume messages, and Feed Me field mapping labels, weren’t translatable.
-- Stripe webhook events are now rejected if no webhook signing secret is set, or if it resolves to an empty value.
 - Fixed [high-severity](https://github.com/craftcms/cms/security/policy#severity--remediation) SQL injection vulnerabilities. (GHSA-2c4c-mc62-4278, GHSA-388f-m6qp-9hhx)
 - Fixed a [moderate-severity](https://github.com/craftcms/cms/security/policy#severity--remediation) authorization bypass vulnerability. (GHSA-wfwg-rvmj-vf52)
 - Fixed a [low-severity](https://github.com/craftcms/cms/security/policy#severity--remediation) authentication bypass vulnerability. (GHSA-7m53-vmhx-qg7v)
