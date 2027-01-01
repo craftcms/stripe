@@ -24,6 +24,30 @@ class PriceHelperTest extends UnitTestCase
         $this->assertSame(1000.0, PriceHelper::asUnitAmountNumber($stripePrice));
     }
 
+    public function testUnitAmountNumberDividesUgxByHundred(): void
+    {
+        // Stripe still represents UGX as a two-decimal value, so 5 UGX is sent as 500.
+        $stripePrice = ['unit_amount' => 500, 'currency' => 'ugx'];
+        $this->assertSame(5.0, PriceHelper::asUnitAmountNumber($stripePrice));
+    }
+
+    public function testUnitAmountNumberDividesByThousandForThreeDecimalCurrencies(): void
+    {
+        foreach (['bhd', 'jod', 'KWD', 'omr', 'tnd'] as $currency) {
+            $stripePrice = ['unit_amount' => 5120, 'currency' => $currency];
+            $this->assertSame(5.12, PriceHelper::asUnitAmountNumber($stripePrice), $currency);
+        }
+    }
+
+    public function testUnitAmountNumberIsZeroWhenCustomerChooses(): void
+    {
+        foreach (['usd', 'jpy', 'kwd'] as $currency) {
+            $stripePrice = ['unit_amount' => null, 'currency' => $currency];
+            $this->assertSame(0.0, PriceHelper::asUnitAmountNumber($stripePrice), $currency);
+            $this->assertNull(PriceHelper::asUnitAmount($stripePrice), $currency);
+        }
+    }
+
     public function testUnitAmountNumberFallsBackToFirstTier(): void
     {
         $stripePrice = [
@@ -71,6 +95,22 @@ class PriceHelperTest extends UnitTestCase
         ];
         $result = PriceHelper::asPricePerUnit($stripePrice);
         $this->assertSame('Starts at $10.00 per unit + $5.00', $result);
+    }
+
+    public function testAsPricePerUnitConvertsTieredAmountsForThreeDecimalCurrency(): void
+    {
+        $stripePrice = [
+            'unit_amount' => null,
+            'currency' => 'kwd',
+            'custom_unit_amount' => null,
+            'tiers' => [
+                ['unit_amount' => 5000, 'flat_amount' => 2500],
+            ],
+            'transform_quantity' => null,
+        ];
+        $result = PriceHelper::asPricePerUnit($stripePrice);
+        $this->assertStringContainsString('5.000 per unit', $result);
+        $this->assertStringContainsString('2.500', $result);
     }
 
     public function testAsPricePerUnitBuildsPerGroupStringForTransformQuantity(): void

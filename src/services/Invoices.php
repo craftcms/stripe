@@ -227,10 +227,7 @@ class Invoices extends Component
         $formatter = Craft::$app->getFormatter();
 
         foreach ($invoices as $invoice) {
-            $amount = $invoice->data['total'];
-            if (!in_array(strtolower($invoice->data['currency']), Price::$zeroDecimalCurrencies)) {
-                $amount = $amount / 100;
-            }
+            $amount = $invoice->data['total'] / Price::getCurrencyDivisor($invoice->data['currency']);
             $tableData[] = [
                 'id' => $invoice->stripeId,
                 'title' => $invoice->data['number'] ?? Craft::t('stripe', 'Draft'),

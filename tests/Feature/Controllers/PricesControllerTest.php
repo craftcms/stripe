@@ -38,6 +38,36 @@ class PricesControllerTest extends TestCase
         $this->assertStringContainsString($price->getStripeEditUrl(), $html);
     }
 
+    public function testRenderMetaCardHtmlConvertsCurrencyOptions(): void
+    {
+        $this->loginAsAdmin();
+
+        Plugin::getInstance()->getProducts()->createOrUpdateProduct(
+            StripeApiObjectFactory::product('prod_currency_options')
+        );
+        Plugin::getInstance()->getPrices()->createOrUpdatePrice(
+            StripeApiObjectFactory::price('price_currency_options', 'prod_currency_options', [
+                'currency_options' => [
+                    'usd' => ['unit_amount_decimal' => '1050'],
+                    'jpy' => ['unit_amount_decimal' => '1000'],
+                    'ugx' => ['unit_amount_decimal' => '700'],
+                    'kwd' => ['unit_amount_decimal' => '5120'],
+                ],
+            ])
+        );
+        $price = Price::find()->stripeId('price_currency_options')->one();
+
+        Craft::$app->getRequest()->setQueryParams(['id' => $price->id]);
+
+        $controller = new PricesController('prices', Craft::$app);
+        $html = $controller->runAction('render-meta-card-html');
+
+        $this->assertStringContainsString('<td>USD</td><td>10.5</td>', $html);
+        $this->assertStringContainsString('<td>JPY</td><td>1000</td>', $html);
+        $this->assertStringContainsString('<td>UGX</td><td>7</td>', $html);
+        $this->assertStringContainsString('<td>KWD</td><td>5.12</td>', $html);
+    }
+
     public function testRenderMetaCardHtmlRequiresPermission(): void
     {
         $this->expectException(ForbiddenHttpException::class);

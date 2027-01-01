@@ -1,5 +1,9 @@
 # Release Notes for Stripe
 
+## Unreleased
+
+- Fixed a bug where price and invoice amounts weren’t formatted correctly for UGX and three-decimal currencies (BHD, JOD, KWD, OMR, and TND).
+
 ## 1.9.0 - 2026-12-22
 
 - Stripe now requires Craft CMS 5.9.9 or later.

@@ -95,6 +95,22 @@ class InvoicesServiceTest extends TestCase
         $this->assertStringNotContainsString('10.00', $tableData[0]['amount']);
     }
 
+    public function testGetTableDataConvertsUgxAndThreeDecimalCurrencyAmounts(): void
+    {
+        $this->syncInvoice('in_ugx', ['currency' => 'ugx', 'total' => 500]);
+        $this->syncInvoice('in_kwd', ['currency' => 'kwd', 'total' => 5000]);
+
+        $invoices = Plugin::getInstance()->getInvoices();
+        $tableData = $invoices->getTableData([
+            $invoices->getInvoiceById('in_ugx'),
+            $invoices->getInvoiceById('in_kwd'),
+        ]);
+
+        $this->assertStringEndsWith('5', $tableData[0]['amount']);
+        $this->assertStringNotContainsString('500', $tableData[0]['amount']);
+        $this->assertStringEndsWith('5.000', $tableData[1]['amount']);
+    }
+
     private function syncInvoice(string $stripeId, array $overrides = []): void
     {
         Plugin::getInstance()->getInvoices()->createOrUpdateInvoice(

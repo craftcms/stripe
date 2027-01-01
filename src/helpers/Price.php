@@ -26,6 +26,9 @@ class Price
 {
     /**
      * @var array|string[] list of currencies that have zero decimals
+     *
+     * UGX is left out on purpose, as Stripe still represents it as a two-decimal value.
+     * @see https://docs.stripe.com/currencies#special-cases
      */
     public static array $zeroDecimalCurrencies = [
         'bif',
@@ -38,7 +41,6 @@ class Price
         'mga',
         'pyg',
         'rwf',
-        'ugx',
         'vnd',
         'vuv',
         'xaf',
@@ -46,13 +48,38 @@ class Price
         'xpf',
     ];
 
+    /**
+     * @var array|string[] list of currencies that have three decimals
+     */
     public static array $threeDecimalCurrencies = [
-        'bdh',
+        'bhd',
         'jod',
         'kwd',
         'omr',
         'tnd',
     ];
+
+    /**
+     * Returns the number that an amount from the Stripe API has to be divided by
+     * to convert it from the currency's minor unit.
+     *
+     * @param string $currency
+     * @return int
+     */
+    public static function getCurrencyDivisor(string $currency): int
+    {
+        $currency = strtolower($currency);
+
+        if (in_array($currency, self::$zeroDecimalCurrencies)) {
+            return 1;
+        }
+
+        if (in_array($currency, self::$threeDecimalCurrencies)) {
+            return 1000;
+        }
+
+        return 100;
+    }
 
     /**
      * Returns unit amount as a number
@@ -79,11 +106,7 @@ class Price
             }
         }
 
-        if (!in_array(strtolower($stripePrice['currency']), self::$zeroDecimalCurrencies)) {
-            $unitAmount = $unitAmount / 100;
-        }
-
-        return $unitAmount;
+        return $unitAmount / self::getCurrencyDivisor($stripePrice['currency']);
     }
 
     /**
@@ -169,10 +192,7 @@ class Price
         }
 
         if (isset($stripePrice['tiers'])) {
-            $flatAmount = $stripePrice['tiers'][0]['flat_amount'];
-            if (!in_array(strtolower($stripePrice['currency']), self::$zeroDecimalCurrencies)) {
-                $flatAmount = $flatAmount / 100;
-            }
+            $flatAmount = $stripePrice['tiers'][0]['flat_amount'] / self::getCurrencyDivisor($stripePrice['currency']);
             $flatAmount = Craft::$app->getFormatter()->asCurrency($flatAmount, $stripePrice['currency']);
 
             return Craft::t('stripe', 'Starts at') .
@@ -358,10 +378,7 @@ class Price
 
             foreach ($stripePrice['currency_options'] as $currency => $options) {
                 if ($options['unit_amount_decimal'] !== null) {
-                    $unitAmount = $options['unit_amount_decimal'];
-                    if (!in_array(strtolower($currency), self::$zeroDecimalCurrencies)) {
-                        $unitAmount = $unitAmount / 100;
-                    }
+                    $unitAmount = $options['unit_amount_decimal'] / self::getCurrencyDivisor($currency);
                 } else {
                     $unitAmount = '';
                 }
